@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/api_service.dart';
 import '../../../core/widgets/copa_banner_header.dart';
+import '../../../core/widgets/copa_flag_image.dart';
 import '../data/equipe_repository.dart';
 import '../domain/equipe_model.dart';
 
@@ -20,56 +21,7 @@ class _EquipesScreenState extends State<EquipesScreen> {
   List<EquipeModel> _equipes = [];
   bool _carregando = true;
 
-  static const List<_PaisCopa> _paisesCopa = [
-    _PaisCopa('México', 'mx'),
-    _PaisCopa('África do Sul', 'za'),
-    _PaisCopa('Coreia do Sul', 'kr'),
-    _PaisCopa('República Tcheca', 'cz'),
-    _PaisCopa('Canadá', 'ca'),
-    _PaisCopa('Bósnia e Herzegovina', 'ba'),
-    _PaisCopa('Catar', 'qa'),
-    _PaisCopa('Suíça', 'ch'),
-    _PaisCopa('Brasil', 'br'),
-    _PaisCopa('Marrocos', 'ma'),
-    _PaisCopa('Haiti', 'ht'),
-    _PaisCopa('Escócia', 'gb-sct'),
-    _PaisCopa('Estados Unidos', 'us'),
-    _PaisCopa('Paraguai', 'py'),
-    _PaisCopa('Austrália', 'au'),
-    _PaisCopa('Turquia', 'tr'),
-    _PaisCopa('Alemanha', 'de'),
-    _PaisCopa('Curaçao', 'cw'),
-    _PaisCopa('Costa do Marfim', 'ci'),
-    _PaisCopa('Equador', 'ec'),
-    _PaisCopa('Holanda', 'nl'),
-    _PaisCopa('Japão', 'jp'),
-    _PaisCopa('Suécia', 'se'),
-    _PaisCopa('Tunísia', 'tn'),
-    _PaisCopa('Bélgica', 'be'),
-    _PaisCopa('Egito', 'eg'),
-    _PaisCopa('Irã', 'ir'),
-    _PaisCopa('Nova Zelândia', 'nz'),
-    _PaisCopa('Espanha', 'es'),
-    _PaisCopa('Cabo Verde', 'cv'),
-    _PaisCopa('Arábia Saudita', 'sa'),
-    _PaisCopa('Uruguai', 'uy'),
-    _PaisCopa('França', 'fr'),
-    _PaisCopa('Senegal', 'sn'),
-    _PaisCopa('Iraque', 'iq'),
-    _PaisCopa('Noruega', 'no'),
-    _PaisCopa('Argentina', 'ar'),
-    _PaisCopa('Argélia', 'dz'),
-    _PaisCopa('Áustria', 'at'),
-    _PaisCopa('Jordânia', 'jo'),
-    _PaisCopa('Portugal', 'pt'),
-    _PaisCopa('RD Congo', 'cd'),
-    _PaisCopa('Uzbequistão', 'uz'),
-    _PaisCopa('Colômbia', 'co'),
-    _PaisCopa('Inglaterra', 'gb-eng'),
-    _PaisCopa('Croácia', 'hr'),
-    _PaisCopa('Gana', 'gh'),
-    _PaisCopa('Panamá', 'pa'),
-  ];
+  static const List<PaisCopa> _paisesCopa = paisesCopa;
 
   @override
   void initState() {
@@ -133,7 +85,7 @@ class _EquipesScreenState extends State<EquipesScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            _FlagImage(pais: pais, width: 28, height: 20),
+                            CopaFlagImage(pais: pais, width: 28, height: 20),
                             const SizedBox(width: 10),
                             ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 220),
@@ -277,7 +229,7 @@ class _EquipesScreenState extends State<EquipesScreen> {
                     vertical: 8,
                   ),
                   child: ListTile(
-                    leading: _FlagImage(pais: pais, width: 46, height: 32),
+                    leading: CopaFlagImage(pais: pais, width: 46, height: 32),
                     title: Text(equipe.nome),
                     subtitle: Text('País: ${equipe.cidade} | ID: ${equipe.id}'),
                     trailing: widget.canEdit
@@ -309,55 +261,5 @@ class _EquipesScreenState extends State<EquipesScreen> {
     );
   }
 
-  _PaisCopa _paisPorNome(String nome) {
-    return _paisesCopa.firstWhere(
-      (pais) => pais.nome.toLowerCase() == nome.toLowerCase(),
-      orElse: () => _PaisCopa(nome, ''),
-    );
-  }
-}
-
-class _PaisCopa {
-  final String nome;
-  final String codigo;
-
-  const _PaisCopa(this.nome, this.codigo);
-}
-
-class _FlagImage extends StatelessWidget {
-  final _PaisCopa pais;
-  final double width;
-  final double height;
-
-  const _FlagImage({
-    required this.pais,
-    required this.width,
-    required this.height,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (pais.codigo.isEmpty) {
-      return SizedBox(
-        width: width,
-        height: height,
-        child: const Icon(Icons.flag, color: Color(0xFF64748B)),
-      );
-    }
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: Image.network(
-        'https://flagcdn.com/w80/${pais.codigo}.png',
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => SizedBox(
-          width: width,
-          height: height,
-          child: const Icon(Icons.flag, color: Color(0xFF64748B)),
-        ),
-      ),
-    );
-  }
+  PaisCopa _paisPorNome(String nome) => paisCopaPorNome(nome);
 }

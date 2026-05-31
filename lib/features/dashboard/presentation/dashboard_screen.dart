@@ -8,6 +8,7 @@ import '../../equipes/presentation/equipes_screen.dart';
 import '../../jogadores/presentation/jogadores_screen.dart';
 import '../../campeonato/presentation/partidas_screen.dart';
 import '../../campeonato/presentation/eliminatorias_screen.dart';
+import '../../campeonato/presentation/em_breve_screen.dart';
 import 'noticias_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _totalGols = 0;
   final int _totalGrupos = 12;
   bool _carregando = true;
+  bool _emBreveSelecionado = false;
   List<dynamic> _partidasRecentes = [];
 
   bool get _isAdmin => true;
@@ -71,11 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final panelColor = isDark ? const Color(0xFF1E293B) : Colors.white;
     final primaryTextColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final secondaryPanelColor = isDark
-        ? const Color(0xFF24324A)
-        : const Color(0xFFF1F5F9);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -171,135 +169,126 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: ElevatedButton(
-                                  onPressed: () {},
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: panelColor,
-                                    foregroundColor: primaryTextColor,
-                                    elevation: 0,
-                                    side: BorderSide(
-                                      color: isDark
-                                          ? const Color(0xFF35558D)
-                                          : const Color(0xFFE2E8F0),
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'HOJE',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<bool>(
+                              segments: const [
+                                ButtonSegment(
+                                  value: false,
+                                  label: Text('HOJE'),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: TextButton(
-                                  onPressed: () {},
-                                  style: TextButton.styleFrom(
-                                    backgroundColor: secondaryPanelColor,
-                                    foregroundColor: isDark
-                                        ? const Color(0xFFD7E3FF)
-                                        : Colors.blueGrey,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'EM BREVE →',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                                ButtonSegment(
+                                  value: true,
+                                  label: Text('EM BREVE'),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          if (_partidasRecentes.isEmpty)
-                            _buildEmptyMatchesCard()
-                          else
-                            ..._partidasRecentes.map(
-                              (partida) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _buildMatchCard(
-                                  nameA:
-                                      partida['selecaoCasa']?.toString() ??
-                                      'Seleção',
-                                  nameB:
-                                      partida['selecaoVisitante']?.toString() ??
-                                      'Seleção',
-                                  score:
-                                      '${partida['placarEquipeCasa'] ?? 0} - ${partida['placarEquipeVisitante'] ?? 0}',
-                                  timeOrDate:
-                                      partida['dataPartida']?.toString() ?? '',
+                              ],
+                              selected: {_emBreveSelecionado},
+                              onSelectionChanged: (selection) {
+                                setState(
+                                  () => _emBreveSelecionado = selection.first,
+                                );
+                              },
+                              style: ButtonStyle(
+                                textStyle: WidgetStateProperty.all(
+                                  const TextStyle(fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ),
-                          const SizedBox(height: 32),
-                          Text(
-                            'Visão Geral',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                              color: primaryTextColor,
-                            ),
                           ),
-                          const SizedBox(height: 16),
-                          GridView.count(
-                            crossAxisCount:
-                                MediaQuery.of(context).size.width > 800 ? 4 : 2,
-                            crossAxisSpacing: 10,
-                            mainAxisSpacing: 10,
-                            shrinkWrap: true,
-                            childAspectRatio:
-                                MediaQuery.of(context).size.width > 800
-                                ? 3.4
-                                : 2.45,
-                            physics: const NeverScrollableScrollPhysics(),
-                            children: [
-                              _buildEstatisticaCard(
-                                'Seleções',
-                                _totalEquipes.toString(),
-                                const Color(0xFF3B82F6),
-                                Icons.flag,
-                              ),
-                              _buildEstatisticaCard(
-                                'Jogadores',
-                                _totalJogadores.toString(),
-                                const Color(0xFF10B981),
-                                Icons.people,
-                              ),
-                              _buildEstatisticaCard(
-                                'Partidas',
-                                _totalPartidas.toString(),
-                                const Color(0xFFF59E0B),
-                                Icons.sports_soccer,
-                              ),
-                              _buildEstatisticaCard(
-                                'Gols',
-                                _totalGols.toString(),
-                                const Color(0xFFEF4444),
-                                Icons.sports_score,
-                              ),
-                              _buildEstatisticaCard(
-                                'Grupos',
-                                _totalGrupos.toString(),
-                                const Color(0xFF8B5CF6),
-                                Icons.table_chart,
-                              ),
-                            ],
+                          Offstage(
+                            offstage: !_emBreveSelecionado,
+                            child: const EmBreveContent(),
+                          ),
+                          Offstage(
+                            offstage: _emBreveSelecionado,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 20),
+                                if (_partidasRecentes.isEmpty)
+                                  _buildEmptyMatchesCard()
+                                else
+                                  ..._partidasRecentes.map(
+                                    (partida) => Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
+                                      child: _buildMatchCard(
+                                        nameA:
+                                            partida['selecaoCasa']
+                                                ?.toString() ??
+                                            'Seleção',
+                                        nameB:
+                                            partida['selecaoVisitante']
+                                                ?.toString() ??
+                                            'Seleção',
+                                        score:
+                                            '${partida['placarEquipeCasa'] ?? 0} - ${partida['placarEquipeVisitante'] ?? 0}',
+                                        timeOrDate:
+                                            partida['dataPartida']
+                                                ?.toString() ??
+                                            '',
+                                      ),
+                                    ),
+                                  ),
+                                const SizedBox(height: 32),
+                                Text(
+                                  'Visão Geral',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    color: primaryTextColor,
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                GridView.count(
+                                  crossAxisCount:
+                                      MediaQuery.of(context).size.width > 800
+                                      ? 4
+                                      : 2,
+                                  crossAxisSpacing: 10,
+                                  mainAxisSpacing: 10,
+                                  shrinkWrap: true,
+                                  childAspectRatio:
+                                      MediaQuery.of(context).size.width > 800
+                                      ? 3.4
+                                      : 2.45,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  children: [
+                                    _buildEstatisticaCard(
+                                      'Seleções',
+                                      _totalEquipes.toString(),
+                                      const Color(0xFF3B82F6),
+                                      Icons.flag,
+                                    ),
+                                    _buildEstatisticaCard(
+                                      'Jogadores',
+                                      _totalJogadores.toString(),
+                                      const Color(0xFF10B981),
+                                      Icons.people,
+                                    ),
+                                    _buildEstatisticaCard(
+                                      'Partidas',
+                                      _totalPartidas.toString(),
+                                      const Color(0xFFF59E0B),
+                                      Icons.sports_soccer,
+                                    ),
+                                    _buildEstatisticaCard(
+                                      'Gols',
+                                      _totalGols.toString(),
+                                      const Color(0xFFEF4444),
+                                      Icons.sports_score,
+                                    ),
+                                    _buildEstatisticaCard(
+                                      'Grupos',
+                                      _totalGrupos.toString(),
+                                      const Color(0xFF8B5CF6),
+                                      Icons.table_chart,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
