@@ -29,3 +29,4 @@ class EquipeRepository {
     return _apiService.deletarEquipe(id);
   }
 }
+
